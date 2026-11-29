@@ -294,3 +294,39 @@ textarea {
   background: var(--primary);
   color: #ffffff;
 }
+/* クラウド同期バー */
+.sync-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.sync-bar input {
+  flex: 1;
+  min-width: 0;
+  font-size: 16px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  border: none;
+}
+
+.sync-btn {
+  background: #95d5b2;
+  color: #1b4332;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 10px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.sync-status {
+  font-size: 11px;
+  background: rgba(0, 0, 0, 0.25);
+  padding: 4px 8px;
+  border-radius: 6px;
+  white-space: nowrap;
+}
