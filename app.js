@@ -1,4 +1,13 @@
+// ▼▼▼ ここにステップ1で取得したSupabaseのURLとキーを貼り付けてください ▼▼▼
+const SUPABASE_URL = "https://tsjjvhojdnywtxhjixlk.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_Eh3DH45FkmbLSJR5mPoTnw_3Q-8pb4S";
+// ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
+
+const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
 const STORAGE_KEY = "yamanashi_100_records_v1";
+const SYNC_KEY_STORAGE = "yamanashi_100_sync_key";
+
 let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 let currentEditId = null;
 
@@ -8,12 +17,71 @@ const filterSelect = document.getElementById("filterSelect");
 const progressText = document.getElementById("progressText");
 const progressBar = document.getElementById("progressBar");
 
+const syncKeyInput = document.getElementById("syncKeyInput");
+const syncBtn = document.getElementById("syncBtn");
+const syncStatus = document.getElementById("syncStatus");
+
 const modalOverlay = document.getElementById("modalOverlay");
 const modalTitle = document.getElementById("modalTitle");
 const modalSub = document.getElementById("modalSub");
 const climbedCheck = document.getElementById("climbedCheck");
 const climbDate = document.getElementById("climbDate");
 const climbMemo = document.getElementById("climbMemo");
+
+// 保存済みの同期IDをセット
+syncKeyInput.value = localStorage.getItem(SYNC_KEY_STORAGE) || "";
+
+// クラウドからデータを取得（同期）
+async function pullFromCloud() {
+  const syncKey = syncKeyInput.value.trim();
+  if (!syncKey) {
+    syncStatus.textContent = "ID未入力";
+    return;
+  }
+  localStorage.setItem(SYNC_KEY_STORAGE, syncKey);
+  syncStatus.textContent = "読込中...";
+
+  const { data, error } = await supabaseClient
+    .from("climb_records")
+    .select("data")
+    .eq("sync_key", syncKey)
+    .maybeSingle();
+
+  if (error) {
+    console.error(error);
+    syncStatus.textContent = "通信エラー";
+    return;
+  }
+
+  if (data && data.data) {
+    records = data.data;
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+    render();
+    syncStatus.textContent = "同期済 ✓";
+  } else {
+    // クラウドにまだデータが無い場合は現在のローカルデータを初回送信
+    await pushToCloud();
+  }
+}
+
+// クラウドへデータを送信
+async function pushToCloud() {
+  const syncKey = syncKeyInput.value.trim();
+  if (!syncKey) return;
+  localStorage.setItem(SYNC_KEY_STORAGE, syncKey);
+  syncStatus.textContent = "保存中...";
+
+  const { error } = await supabaseClient
+    .from("climb_records")
+    .upsert({ sync_key: syncKey, data: records }, { onConflict: "sync_key" });
+
+  if (error) {
+    console.error(error);
+    syncStatus.textContent = "送信失敗";
+  } else {
+    syncStatus.textContent = "同期済 ✓";
+  }
+}
 
 function render() {
   const keyword = searchInput.value.trim().toLowerCase();
@@ -86,7 +154,7 @@ modalOverlay.addEventListener("click", function(e) {
   if (e.target === modalOverlay) closeModal();
 });
 
-document.getElementById("saveModalBtn").addEventListener("click", function() {
+document.getElementById("saveModalBtn").addEventListener("click", async function() {
   if (currentEditId === null) return;
   records[currentEditId] = {
     climbed: climbedCheck.checked,
@@ -96,11 +164,14 @@ document.getElementById("saveModalBtn").addEventListener("click", function() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
   closeModal();
   render();
+  await pushToCloud();
 });
 
+syncBtn.addEventListener("click", pullFromCloud);
 searchInput.addEventListener("input", render);
 filterSelect.addEventListener("change", render);
 
+// ローカルバックアップ（JSON出力）
 document.getElementById("exportBtn").addEventListener("click", function() {
   const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -111,6 +182,7 @@ document.getElementById("exportBtn").addEventListener("click", function() {
   URL.revokeObjectURL(url);
 });
 
+// ローカル復元（JSON読込＋クラウドへも反映）
 const importFile = document.getElementById("importFile");
 document.getElementById("importBtn").addEventListener("click", function() {
   importFile.click();
@@ -119,13 +191,14 @@ importFile.addEventListener("change", function(e) {
   const file = e.target.files.item(0);
   if (!file) return;
   const reader = new FileReader();
-  reader.onload = function(ev) {
+  reader.onload = async function(ev) {
     try {
       const parsed = JSON.parse(ev.target.result);
       records = parsed;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
       render();
-      alert("データを復元しました！");
+      await pushToCloud();
+      alert("データを復元し、クラウドにも同期しました！");
     } catch (err) {
       alert("ファイルの読み込みに失敗しました。");
     }
@@ -134,3 +207,6 @@ importFile.addEventListener("change", function(e) {
 });
 
 render();
+if (syncKeyInput.value.trim()) {
+  pullFromCloud();
+}
