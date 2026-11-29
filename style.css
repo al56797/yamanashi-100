@@ -1,0 +1,296 @@
+:root {
+  --primary: #2d6a4f;
+  --primary-light: #40916c;
+  --accent: #d8f3dc;
+  --bg: #f4f6f5;
+  --card-bg: #ffffff;
+  --text: #1b4332;
+  --text-muted: #52796f;
+  --border: #d8e2dc;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  /* 意図しない横スクロールやバウンス拡大を抑止 */
+  overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+/* ヘッダー（ノッチ・ステータスバー領域の余白確保） */
+.app-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background-color: var(--primary);
+  color: #ffffff;
+  padding-top: calc(12px + env(safe-area-inset-top));
+  padding-left: calc(16px + env(safe-area-inset-left));
+  padding-right: calc(16px + env(safe-area-inset-right));
+  padding-bottom: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+}
+
+.header-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.app-header h1 {
+  font-size: 18px;
+  margin: 0;
+  font-weight: 700;
+}
+
+.progress-badge {
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.progress-bar-bg {
+  width: 100%;
+  height: 6px;
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 3px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: #95d5b2;
+  transition: width 0.3s ease;
+}
+
+.controls {
+  display: flex;
+  gap: 8px;
+}
+
+/* iOSでフォーカス時に画面がズームしないよう font-size: 16px を厳守 */
+input[type="search"],
+input[type="date"],
+select,
+textarea {
+  font-size: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: #ffffff;
+  color: var(--text);
+}
+
+.controls input[type="search"] {
+  flex: 1;
+  min-width: 0;
+}
+
+.controls select {
+  width: 130px;
+}
+
+/* リストエリア（下部のホームバー領域の余白確保） */
+.mountain-list {
+  padding: 12px 16px;
+  padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mountain-card {
+  background: var(--card-bg);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  border-left: 5px solid transparent;
+  cursor: pointer;
+}
+
+.mountain-card.climbed {
+  border-left-color: var(--primary-light);
+  background: #f8fdf9;
+}
+
+.m-info {
+  flex: 1;
+  padding-right: 10px;
+}
+
+.m-header {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.m-no {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: bold;
+}
+
+.m-name {
+  font-size: 17px;
+  font-weight: bold;
+}
+
+.m-meta {
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.m-record {
+  margin-top: 6px;
+  font-size: 12px;
+  color: var(--primary);
+  background: var(--accent);
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 4px;
+}
+
+.m-status {
+  font-size: 22px;
+}
+
+/* フッター（ホームバーに被らないよう padding-bottom を確保） */
+.app-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  padding-left: 16px;
+  padding-right: 16px;
+  display: flex;
+  justify-content: space-around;
+  gap: 12px;
+  z-index: 90;
+}
+
+.sub-btn {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--primary);
+  background: var(--accent);
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+/* モーダル */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 200;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.modal-overlay.hidden {
+  display: none;
+}
+
+.modal-content {
+  background: #ffffff;
+  width: 100%;
+  max-width: 500px;
+  border-radius: 20px 20px 0 0;
+  padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.15);
+}
+
+.modal-content h2 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.modal-sub {
+  margin: 0 0 16px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: bold;
+  padding: 12px;
+  background: var(--accent);
+  border-radius: 10px;
+  margin-bottom: 16px;
+  cursor: pointer;
+}
+
+.checkbox-label input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--primary);
+}
+
+.form-group {
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-group label {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--text-muted);
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.modal-actions button {
+  flex: 1;
+  padding: 12px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.btn-cancel {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.btn-save {
+  background: var(--primary);
+  color: #ffffff;
+}
