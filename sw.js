@@ -1,8 +1,9 @@
-const CACHE_NAME = "yamanashi-100-cache-v1";
+const CACHE_NAME = "yamanashi-100-cache-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./style.css",
+  "./mountains.js",
   "./app.js",
   "./manifest.json"
 ];
