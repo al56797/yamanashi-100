@@ -1,4 +1,3 @@
-// 山梨百名山 100座マスターデータ
 const MOUNTAINS = [
   { id: 1, name: "富士山", elev: 3776, area: "富士山周辺" },
   { id: 2, name: "北岳", elev: 3193, area: "南アルプス" },
@@ -106,7 +105,6 @@ const STORAGE_KEY = "yamanashi_100_records_v1";
 let records = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
 let currentEditId = null;
 
-// DOM要素
 const listEl = document.getElementById("mountainList");
 const searchInput = document.getElementById("searchInput");
 const filterSelect = document.getElementById("filterSelect");
@@ -120,7 +118,6 @@ const climbedCheck = document.getElementById("climbedCheck");
 const climbDate = document.getElementById("climbDate");
 const climbMemo = document.getElementById("climbMemo");
 
-// 描画処理
 function render() {
   const keyword = searchInput.value.trim().toLowerCase();
   const filter = filterSelect.value;
@@ -163,7 +160,6 @@ function render() {
   });
 }
 
-// モーダル操作
 function openModal(mountain) {
   currentEditId = mountain.id;
   const rec = records[mountain.id] || { climbed: false, date: "", memo: "" };
@@ -199,11 +195,9 @@ document.getElementById("saveModalBtn").addEventListener("click", () => {
   render();
 });
 
-// 検索・フィルター
 searchInput.addEventListener("input", render);
 filterSelect.addEventListener("change", render);
 
-// バックアップ（JSON出力）
 document.getElementById("exportBtn").addEventListener("click", () => {
   const blob = new Blob([JSON.stringify(records, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
@@ -214,7 +208,6 @@ document.getElementById("exportBtn").addEventListener("click", () => {
   URL.revokeObjectURL(url);
 });
 
-// 復元（JSON読込）
 const importFile = document.getElementById("importFile");
 document.getElementById("importBtn").addEventListener("click", () => importFile.click());
 importFile.addEventListener("change", (e) => {
@@ -234,5 +227,5 @@ importFile.addEventListener("change", (e) => {
   };
   reader.readAsText(file);
 });
-// 初期描画
+
 render();
