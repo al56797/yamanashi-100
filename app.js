@@ -233,3 +233,6 @@ importFile.addEventListener("change", (e) => {
     }
   };
   reader.readAsText(file);
+});
+// 初期描画
+render();
