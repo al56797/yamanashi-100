@@ -3,7 +3,7 @@ const SUPABASE_URL = "https://tsjjvhojdnywtxhjixlk.supabase.co/rest/v1/";
 const SUPABASE_ANON_KEY = "sb_publishable_Eh3DH45FkmbLSJR5mPoTnw_3Q-8pb4S";
 // ▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲▲
 
-const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+//const supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const STORAGE_KEY = "yamanashi_100_records_v1";
 const SYNC_KEY_STORAGE = "yamanashi_100_sync_key";
