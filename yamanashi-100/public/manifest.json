@@ -1,0 +1,10 @@
+{
+  "name": "山梨百名山 登頂記録",
+  "short_name": "山梨百名山",
+  "description": "山梨百名山の登頂記録アプリ",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#15803d",
+  "icons": []
+}
