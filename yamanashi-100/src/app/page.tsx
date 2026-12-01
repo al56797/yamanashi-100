@@ -46,14 +46,14 @@ export default function Yamanashi100App() {
     e.stopPropagation();
     const cur = records[id];
     const next = !cur?.climbed;
-    const today = new Date().toISOString().split("T");
+    const today = new Date().toISOString().slice(0, 10);
     updateRecord(id, { climbed: next, date: next ? (cur?.date || today) : "", memo: cur?.memo || "" });
   };
 
   const openModal = (m: MountainItem) => {
     const cur = records[m.id];
     setEditingMountain(m);
-    setEditDate(cur?.date || new Date().toISOString().split("T"));
+    setEditDate(cur?.date || new Date().toISOString().slice(0, 10));
     setEditMemo(cur?.memo || "");
   };
 
