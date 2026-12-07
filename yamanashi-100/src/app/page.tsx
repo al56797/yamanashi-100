@@ -123,7 +123,7 @@ export default function Yamanashi100App() {
       <input
         ref={fileInputRef}
         type="file"
-        accept="image/jpeg,image/png,image/heic,image/webp"
+        accept="image/*"
         multiple
         disabled={uploading}
         onChange={handlePhotoSelect}
