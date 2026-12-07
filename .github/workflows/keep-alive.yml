@@ -1,19 +1,11 @@
-name: Keep Supabase Alive
-
-on:
-  schedule:
-    # 毎週 月曜日と木曜日の 9:00 (JST) に実行（UTCでは 0:00）
-    - cron: '0 0 * * 1,4'
-  # 手動でテスト実行できるようにする設定
-  workflow_dispatch:
-
-jobs:
-  ping:
-    runs-on: ubuntu-latest
-    steps:
       - name: Ping Supabase REST API
         run: |
-          curl -f -s -o /dev/null -w "%{http_code}\n" \
-            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
-            "${{ secrets.SUPABASE_URL }}/rest/v1/"
+          echo "URL length: ${#SUPABASE_URL}"
+          echo "KEY length: ${#SUPABASE_ANON_KEY}"
+          curl -i -s \
+            -H "apikey: $SUPABASE_ANON_KEY" \
+            -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
+            "$SUPABASE_URL/rest/v1/"
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
