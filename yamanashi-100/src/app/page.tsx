@@ -29,7 +29,6 @@ const resizeImage = (file: File): Promise<Blob> =>
     img.onerror = reject;
     img.src = url;
   });
-
 export default function Yamanashi100App() {
   const [mountains, setMountains] = useState<MountainItem[]>([]);
   const [records, setRecords] = useState<Record<number, ClimbRecord>>({});
@@ -43,7 +42,9 @@ export default function Yamanashi100App() {
   const [uploading, setUploading] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-  const fileInputRef = useRef<HTMLInputElement | null>(null);  useEffect(() => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
     fetch("/data/mountains.json").then((r) => r.json()).then(setMountains).catch(console.error);
     (async () => {
       const { data, error } = await supabase.from("climb_records").select("*");
@@ -70,7 +71,6 @@ export default function Yamanashi100App() {
     const today = new Date().toISOString().slice(0, 10);
     updateRecord(id, { climbed: next, date: next ? (cur?.date || today) : "", memo: cur?.memo || "", photos: cur?.photos || [] });
   };
-
   const openModal = (m: MountainItem) => {
     const cur = records[m.id];
     setEditingMountain(m);
@@ -198,6 +198,13 @@ export default function Yamanashi100App() {
               <textarea rows={3} value={editMemo} onChange={(e) => setEditMemo(e.target.value)} placeholder="快晴で富士山が綺麗に見えた！" style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", boxSizing: "border-box" }} />
             </div>
             <div style={{ marginBottom: "18px" }}>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "10px" }}>
+                {editPhotos.map((url, idx) => (
+                  <div key={idx} style={{ position: "relative", aspectRatio: "1/1" }}>
+                    <img src={url} alt="" onClick={() => setPreviewPhoto(url)} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
+                    <button onClick={() => setEditPhotos((p) => p.filter((_, i) => i !== idx))} style={{ position: "absolute", top: "4px", right: "4px", backgroundColor: "rgba(0,0,0,0.65)", color: "white", border: "none", borderRadius: "999px", width: "24px", height: "24px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={13} /></button>
+                  </div>
+                ))}
                 {editPhotos.length < 5 && (
                   <button
                     type="button"
@@ -213,20 +220,6 @@ export default function Yamanashi100App() {
                     <Camera size={20} />
                     <span>{uploading ? "送信中..." : "追加"}</span>
                   </button>
-                )}
-              <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "10px" }}>
-                {editPhotos.map((url, idx) => (
-                  <div key={idx} style={{ position: "relative", aspectRatio: "1/1" }}>
-                    <img src={url} alt="" onClick={() => setPreviewPhoto(url)} style={{ width: "100%", height: "100%", objectFit: "cover", borderRadius: "8px", border: "1px solid #cbd5e1" }} />
-                    <button onClick={() => setEditPhotos((p) => p.filter((_, i) => i !== idx))} style={{ position: "absolute", top: "4px", right: "4px", backgroundColor: "rgba(0,0,0,0.65)", color: "white", border: "none", borderRadius: "999px", width: "24px", height: "24px", display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer" }}><Trash2 size={13} /></button>
-                  </div>
-                ))}
-                {editPhotos.length < 5 && (
-                  <label style={{ aspectRatio: "1/1", border: "2px dashed #cbd5e1", borderRadius: "8px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: uploading ? "wait" : "pointer", color: "#64748b", fontSize: "12px", gap: "4px" }}>
-                    <Camera size={20} />
-                    <span>{uploading ? "送信中..." : "追加"}</span>
-                    <input type="file" accept="image/*" multiple disabled={uploading} onChange={handlePhotoSelect} style={{ display: "none" }} />
-                  </label>
                 )}
               </div>
             </div>
