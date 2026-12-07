@@ -2,6 +2,7 @@ name: Keep Supabase Alive
 
 on:
   schedule:
+    # 毎週 月曜日と木曜日の 9:00 (JST) に実行
     - cron: '0 0 * * 1,4'
   workflow_dispatch:
 
@@ -11,12 +12,10 @@ jobs:
     steps:
       - name: Ping Supabase REST API
         run: |
-          echo "URL length: ${#SUPABASE_URL}"
-          echo "KEY length: ${#SUPABASE_ANON_KEY}"
-          curl -i -s \
+          curl -f -s -o /dev/null -w "%{http_code}\n" \
             -H "apikey: $SUPABASE_ANON_KEY" \
             -H "Authorization: Bearer $SUPABASE_ANON_KEY" \
-            "$SUPABASE_URL/rest/v1/"
+            "$SUPABASE_URL/rest/v1/climb_records?select=*&limit=1"
         env:
           SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
           SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
