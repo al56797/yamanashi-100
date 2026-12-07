@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { createClient } from "@supabase/supabase-js";
 import { CheckCircle2, Circle, Mountain, Search, Calendar, FileText, X, Award, Camera, Trash2 } from "lucide-react";
 
@@ -43,8 +43,7 @@ export default function Yamanashi100App() {
   const [uploading, setUploading] = useState(false);
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);  useEffect(() => {
     fetch("/data/mountains.json").then((r) => r.json()).then(setMountains).catch(console.error);
     (async () => {
       const { data, error } = await supabase.from("climb_records").select("*");
@@ -121,6 +120,15 @@ export default function Yamanashi100App() {
   }), [mountains, records, filterStatus, selectedArea, searchQuery]);
   return (
     <div style={{ maxWidth: "600px", margin: "0 auto", paddingBottom: "40px" }}>
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/heic,image/webp"
+        multiple
+        disabled={uploading}
+        onChange={handlePhotoSelect}
+        style={{ display: "none" }}
+      />
       <header style={{ backgroundColor: "#15803d", color: "white", padding: "20px 16px 16px", position: "sticky", top: 0, zIndex: 10 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}><Mountain size={24} /><h1 style={{ fontSize: "18px", fontWeight: "bold", margin: 0 }}>山梨百名山 登頂記録</h1></div>
@@ -190,10 +198,22 @@ export default function Yamanashi100App() {
               <textarea rows={3} value={editMemo} onChange={(e) => setEditMemo(e.target.value)} placeholder="快晴で富士山が綺麗に見えた！" style={{ width: "100%", padding: "8px", borderRadius: "6px", border: "1px solid #cbd5e1", boxSizing: "border-box" }} />
             </div>
             <div style={{ marginBottom: "18px" }}>
-              <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between", fontSize: "13px", fontWeight: "bold", marginBottom: "8px" }}>
-                <span style={{ display: "flex", alignItems: "center", gap: "6px" }}><Camera size={15} /> 写真（最大5枚）</span>
-                <span style={{ color: "#64748b" }}>{editPhotos.length} / 5枚</span>
-              </label>
+                {editPhotos.length < 5 && (
+                  <button
+                    type="button"
+                    disabled={uploading}
+                    onClick={() => {
+                      if (fileInputRef.current) {
+                        fileInputRef.current.value = "";
+                        fileInputRef.current.click();
+                      }
+                    }}
+                    style={{ aspectRatio: "1/1", border: "2px dashed #cbd5e1", borderRadius: "8px", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", cursor: uploading ? "wait" : "pointer", color: "#64748b", fontSize: "12px", gap: "4px", backgroundColor: "white" }}
+                  >
+                    <Camera size={20} />
+                    <span>{uploading ? "送信中..." : "追加"}</span>
+                  </button>
+                )}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: "8px", marginBottom: "10px" }}>
                 {editPhotos.map((url, idx) => (
                   <div key={idx} style={{ position: "relative", aspectRatio: "1/1" }}>
